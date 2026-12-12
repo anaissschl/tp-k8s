@@ -393,3 +393,88 @@ Verification du fonctionnement de l'application :
 kubectl run client --rm -it --restart=Never --image=curlimages/curl -- \
   sh -c 'for i in $(seq 1 12); do curl -s http://visites; done'
 ```
+
+### Partie E - Rolling Update
+
+#### Configuration de la strategie de mise a jour
+
+Ajout de la strategie RollingUpdate dans le fichier
+ex2/visites-deployment.yaml avec maxSurge=1
+et maxUnavailable=0.
+
+```bash
+kubectl apply -f ex2/visites-deployment.yaml
+kubectl describe deployment visites
+```
+
+#### Construction et chargement de la version v2
+
+```bash
+docker build -t visites:v2 --build-arg APP_VERSION=v2 app-visites
+docker images visites
+kind load docker-image visites:v2 --name tp
+docker exec tp-control-plane crictl images | grep visites
+```
+
+#### Creation du client de surveillance
+
+```bash
+kubectl run watcher --restart=Never --image=curlimages/curl -- \
+  sh -c 'while true; do curl -s -m 2 http://visites || echo ECHEC; sleep 0.5; done'
+
+kubectl logs -f watcher
+```
+
+#### Mise a jour progressive vers la version v2
+
+```bash
+kubectl get pods -w
+kubectl annotate deployment visites kubernetes.io/change-cause="passage en v2" --overwrite
+kubectl set image deployment/visites web=visites:v2
+kubectl rollout status deployment/visites
+kubectl get pods
+kubectl get rs
+```
+
+#### Consultation de l'historique
+
+```bash
+kubectl rollout history deployment/visites
+```
+
+#### Deploiement volontaire d'une image inexistante
+
+```bash
+kubectl set image deployment/visites web=visites:v3
+kubectl get pods
+kubectl rollout status deployment/visites --timeout=30s
+kubectl describe pod NOM_DU_POD
+kubectl logs watcher --tail=10
+```
+
+#### Retour a la version precedente
+
+```bash
+kubectl rollout undo deployment/visites
+kubectl rollout status deployment/visites --timeout=120s
+kubectl get pods
+kubectl get rs
+kubectl logs watcher --tail=5
+kubectl rollout history deployment/visites
+```
+
+#### Synchronisation du manifeste YAML
+
+```bash
+sed -i 's/image: visites:v1/image: visites:v2/' ex2/visites-deployment.yaml
+grep 'image:' ex2/visites-deployment.yaml
+kubectl apply -f ex2/visites-deployment.yaml
+```
+
+#### Nettoyage de l'exercice 2
+
+```bash
+kubectl delete pod watcher --ignore-not-found
+kubectl delete -f ex2/
+kubectl get pods,deployments,svc,rs
+```

@@ -182,3 +182,38 @@ kubectl get pods
 kubectl get deployments
 kubectl get replicasets
 ```
+
+## Exercice 2 - Services, Scaling et Rolling Update
+
+### Partie A - Redis et son Service interne
+
+#### Configuration de Redis
+
+Completion du fichier ex2/redis.yaml contenant
+un Deployment Redis et un Service de type ClusterIP
+exposant le port 6379.
+
+#### Deploiement de Redis
+
+```bash
+kind load docker-image redis:7-alpine --name tp
+kubectl apply -f ex2/redis.yaml --dry-run=server
+kubectl apply -f ex2/redis.yaml
+kubectl rollout status deployment/redis
+```
+
+#### Observation du Pod et du Service
+
+```bash
+kubectl get pods,svc
+kubectl get pods -o wide
+kubectl get svc redis
+kubectl get endpoints redis
+kubectl get endpointslices
+```
+
+#### Verification du fonctionnement de Redis
+
+```bash
+kubectl exec deployment/redis -- redis-cli ping
+```

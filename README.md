@@ -46,3 +46,11 @@ kubectl get pods
 kubectl describe pod visites-pod
 kubectl get pod visites-pod -o jsonpath='{.spec.restartPolicy}'
 ```
+#### Etape 11 - Suppression du Pod visites
+
+Suppression du Pod et observation des ressources restantes.
+
+```bash
+kubectl delete pod visites-pod
+kubectl get pods
+```

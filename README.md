@@ -536,3 +536,65 @@ kubectl delete pod demo
 kubectl get pods
 kubectl get configmap,secret
 ```
+
+### Partie B - Deploiement de l'API de taches
+
+Les manifestes Kubernetes sont prepares. Les manipulations
+suivantes restent a valider en raison du manque d'espace disque.
+
+#### Construction et chargement de l'image
+
+```bash
+docker build -t tasks-api:v1 ex3/api
+kind load docker-image tasks-api:v1 --name tp
+```
+
+#### Creation des ConfigMaps et du Secret
+
+```bash
+kubectl create configmap db-config \
+  --from-literal=POSTGRES_DB=tasksdb \
+  --from-literal=DB_HOST=db \
+  --from-literal=DB_PORT=5432
+
+kubectl create secret generic db-credentials \
+  --from-literal=POSTGRES_USER=tpuser \
+  --from-literal=POSTGRES_PASSWORD=changeme
+
+kubectl create configmap db-init --from-file=init.sql=ex3/db/init.sql
+kubectl create configmap proxy-conf --from-file=default.conf=ex3/proxy/nginx.conf
+
+kubectl get configmap,secret
+```
+
+#### Creation des manifestes
+
+- db.yaml : Deployment PostgreSQL, Service ClusterIP,
+  ConfigMaps, Secret, volume emptyDir et readinessProbe.
+- api-deployment.yaml : Deployment Flask avec deux replicas,
+  configuration par envFrom et Service ClusterIP.
+- proxy.yaml : Deployment nginx, volume de configuration
+  et Service NodePort.
+
+#### Deploiement de l'application
+
+```bash
+kubectl apply -f ex3/db.yaml
+kubectl rollout status deployment/db --timeout=120s
+
+kubectl apply -f ex3/api-deployment.yaml
+kubectl rollout status deployment/api --timeout=120s
+
+kubectl apply -f ex3/proxy.yaml
+kubectl rollout status deployment/proxy --timeout=120s
+```
+
+#### Verification des ressources
+
+```bash
+kubectl get pods,svc
+kubectl get deployments
+kubectl logs deploy/db
+kubectl exec deploy/api -- env | grep -E 'POSTGRES|DB_'
+kubectl exec deploy/proxy -- cat /etc/nginx/conf.d/default.conf
+```

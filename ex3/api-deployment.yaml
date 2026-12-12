@@ -1,4 +1,3 @@
-# TODO : compléter le Deployment et le Service de l'API de tâches
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -21,9 +20,26 @@ spec:
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5000
-          # TODO : variables d'environnement
-          #   - toutes les clés du ConfigMap « db-config » (envFrom)
-          #   - toutes les clés du Secret « db-credentials » (envFrom)
-          # TODO : readinessProbe -> GET /health sur le port 5000
+          envFrom:
+            - configMapRef:
+                name: db-config
+            - secretRef:
+                name: db-credentials
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            initialDelaySeconds: 2
+            periodSeconds: 5
 ---
-# TODO : Service ClusterIP « api » (port 5000 -> targetPort 5000, selector app: api)
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+spec:
+  type: ClusterIP
+  selector:
+    app: api
+  ports:
+    - port: 5000
+      targetPort: 5000

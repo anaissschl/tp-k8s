@@ -4,15 +4,93 @@
 
 ### Partie A - Prise en main du cluster
 
-- Création du cluster Kubernetes avec kind.
-- Vérification du fonctionnement du cluster.
-- Création du namespace tp-k8s.
-- Configuration du namespace par défaut.
+#### Affichage des informations du cluster
 
-**Q1 :** Un namespace permet d'organiser et d'isoler
-logiquement les ressources d'un cluster Kubernetes.
-La commande kubectl delete namespace tp-k8s permet
-de supprimer les ressources de ce namespace.
+```bash
+kubectl cluster-info
+kubectl get nodes -o wide
+```
+
+#### Creation et configuration du namespace
+
+Creation du namespace tp-k8s et definition de celui-ci
+comme namespace par defaut.
+
+```bash
+kubectl create namespace tp-k8s
+kubectl get namespaces
+kubectl config set-context --current --namespace=tp-k8s
+kubectl config view --minify
+kubectl get pods
+```
+
+### Partie B - Premier Pod
+
+#### Creation imperative du Pod nginx
+
+Creation d'un Pod contenant un serveur nginx.
+
+```bash
+kubectl run nginx-pod --image=nginx:1.27-alpine --port=80
+```
+
+#### Observation du Pod
+
+Affichage des informations et des evenements du Pod.
+
+```bash
+kubectl get pods -o wide
+kubectl describe pod nginx-pod
+```
+
+#### Consultation des logs et acces au conteneur
+
+```bash
+kubectl logs nginx-pod
+kubectl exec -it nginx-pod -- sh
+ls
+hostname
+ls /usr/share/nginx/html
+exit
+```
+
+#### Test du serveur nginx
+
+Redirection du port 8080 de la machine locale vers
+le port 80 du conteneur nginx.
+
+Terminal 1 :
+
+```bash
+kubectl port-forward pod/nginx-pod 8080:80
+```
+
+Terminal 2 :
+
+```bash
+curl http://localhost:8080
+```
+
+#### Suppression du Pod
+
+```bash
+kubectl delete pod nginx-pod
+kubectl get pods
+```
+
+#### Creation declarative du Pod nginx
+
+Completion du fichier ex1/pod-nginx.yaml avec les
+labels, le port du conteneur et les ressources
+requests et limits.
+
+```bash
+kubectl apply -f ex1/pod-nginx.yaml
+kubectl get pods
+kubectl get pod nginx-pod -o yaml
+kubectl get pods --show-labels
+```
+
 ### Partie C - Un Pod pour l'application visites
 
 #### Etape 8 - Construction et chargement de l'image

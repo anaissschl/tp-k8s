@@ -314,3 +314,82 @@ kubectl get svc visites
 kubectl get pods
 kubectl get endpoints visites
 ```
+
+### Partie D - Scaling
+
+#### Mise a l'echelle imperative
+
+Passage de trois a cinq replicas avec kubectl scale
+et observation de la creation des nouveaux Pods.
+
+```bash
+kubectl get pods -w
+kubectl scale deployment visites --replicas=5
+kubectl get deployments
+kubectl get pods -l app=visites
+kubectl get endpoints visites
+kubectl get endpointslices -l kubernetes.io/service-name=visites
+```
+
+Test de la repartition de charge :
+
+```bash
+kubectl run client --rm -it --restart=Never --image=curlimages/curl -- \
+  sh -c 'for i in $(seq 1 12); do curl -s http://visites; done'
+```
+
+#### Mise a l'echelle declarative
+
+Modification du nombre de replicas a 2 dans le fichier
+ex2/visites-deployment.yaml.
+
+```bash
+kubectl apply -f ex2/visites-deployment.yaml
+kubectl get pods -w
+kubectl get deployments
+kubectl get pods
+kubectl get endpoints visites
+```
+
+#### Passage a zero replica
+
+Suppression temporaire de tous les Pods visites
+sans supprimer le Deployment ni le Service.
+
+```bash
+kubectl scale deployment visites --replicas=0
+kubectl get pods -w
+kubectl get pods
+kubectl get deployments
+kubectl get svc visites
+kubectl get endpoints visites
+```
+
+Test de l'application sans replica :
+
+```bash
+kubectl run client --rm -it --restart=Never --image=curlimages/curl -- \
+  sh -c 'for i in $(seq 1 12); do curl -sS --max-time 3 http://visites; done'
+```
+
+#### Retour a trois replicas
+
+Modification du fichier YAML et restauration
+du nombre initial de replicas.
+
+```bash
+sed -i 's/^  replicas: 2$/  replicas: 3/' ex2/visites-deployment.yaml
+grep replicas ex2/visites-deployment.yaml
+kubectl apply -f ex2/visites-deployment.yaml
+kubectl rollout status deployment/visites --timeout=120s
+kubectl get pods
+kubectl get deployments
+kubectl get endpoints visites
+```
+
+Verification du fonctionnement de l'application :
+
+```bash
+kubectl run client --rm -it --restart=Never --image=curlimages/curl -- \
+  sh -c 'for i in $(seq 1 12); do curl -s http://visites; done'
+```

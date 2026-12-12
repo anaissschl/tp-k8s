@@ -35,3 +35,14 @@ kubectl get pods -o wide
 kubectl port-forward pod/visites-pod 8080:5000
 curl http://localhost:8080/
 ```
+#### Etape 10 - Simulation d'un plantage
+
+Arret volontaire du processus de l'application et
+observation du redemarrage automatique du conteneur.
+
+```bash
+curl http://localhost:8080/crash
+kubectl get pods
+kubectl describe pod visites-pod
+kubectl get pod visites-pod -o jsonpath='{.spec.restartPolicy}'
+```

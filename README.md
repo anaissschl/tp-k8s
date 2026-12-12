@@ -598,3 +598,60 @@ kubectl logs deploy/db
 kubectl exec deploy/api -- env | grep -E 'POSTGRES|DB_'
 kubectl exec deploy/proxy -- cat /etc/nginx/conf.d/default.conf
 ```
+
+### Partie C - Tests de l'API
+
+#### Acces a l'API a travers le proxy
+
+Terminal 1 :
+
+```bash
+kubectl port-forward svc/proxy 8080:80
+```
+
+Terminal 2 :
+
+```bash
+curl http://localhost:8080/tasks
+```
+
+#### Creation d'une nouvelle tache
+
+```bash
+curl -X POST \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Reviser Kubernetes"}' \
+  http://localhost:8080/tasks
+```
+
+#### Modification d'une tache
+
+```bash
+curl -X PUT http://localhost:8080/tasks/1/done
+```
+
+#### Affichage des taches
+
+```bash
+curl http://localhost:8080/tasks
+```
+
+#### Suppression du Pod PostgreSQL
+
+Suppression du Pod de la base de donnees et observation
+de sa recreation automatique par le Deployment.
+
+```bash
+kubectl delete pod -l app=db
+kubectl rollout status deployment/db --timeout=120s
+kubectl get pods
+kubectl logs deploy/db
+```
+
+#### Verification des donnees apres recreation du Pod
+
+```bash
+curl http://localhost:8080/tasks
+```
+
+Ces tests restent a executer et a valider.

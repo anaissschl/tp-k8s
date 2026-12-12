@@ -655,3 +655,68 @@ curl http://localhost:8080/tasks
 ```
 
 Ces tests restent a executer et a valider.
+
+### Partie D - Modification de la configuration
+
+#### Modification du ConfigMap db-config
+
+Modification volontaire de DB_HOST pour utiliser
+un nom de Service inexistant.
+
+```bash
+kubectl patch configmap db-config --type merge \
+  -p '{"data":{"DB_HOST":"db-inconnue"}}'
+
+kubectl exec deploy/api -- env | grep DB_HOST
+curl http://localhost:8080/tasks
+```
+
+#### Redemarrage du Deployment API
+
+```bash
+kubectl rollout restart deployment/api
+kubectl rollout status deployment/api
+curl http://localhost:8080/tasks
+```
+
+#### Restauration de la configuration
+
+```bash
+kubectl patch configmap db-config --type merge \
+  -p '{"data":{"DB_HOST":"db"}}'
+
+kubectl rollout restart deployment/api
+kubectl rollout status deployment/api
+curl http://localhost:8080/tasks
+```
+
+#### Modification de la configuration nginx
+
+Edition du ConfigMap proxy-conf et ajout de la ligne
+add_header X-Served-By tp-k8s; dans le bloc location /.
+
+```bash
+kubectl edit configmap proxy-conf
+```
+
+La modification est egalement conservee dans le fichier
+ex3/proxy/nginx.conf.
+
+Si le ConfigMap contient deja cette ligne lors de sa
+creation, utiliser initialement la configuration originale
+sans cet en-tete pour reproduire le test.
+
+#### Verification du fichier monte
+
+```bash
+kubectl exec deploy/proxy -- cat /etc/nginx/conf.d/default.conf
+```
+
+#### Rechargement de nginx et verification
+
+```bash
+kubectl exec deploy/proxy -- nginx -s reload
+curl -i http://localhost:8080/tasks
+```
+
+Ces manipulations restent a valider sur le cluster.

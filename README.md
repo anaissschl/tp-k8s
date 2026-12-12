@@ -262,3 +262,55 @@ kubectl run client --rm -it --restart=Never --image=curlimages/curl -- \
 
 kubectl logs -l app=visites --prefix=true --tail=10
 ```
+
+### Partie C - Acces depuis l'exterieur
+
+#### Acces avec port-forward
+
+Redirection du port local 8080 vers le Service visites
+et envoi de dix requetes HTTP.
+
+Terminal 1 :
+
+```bash
+kubectl port-forward svc/visites 8080:80
+```
+
+Terminal 2 :
+
+```bash
+for i in $(seq 1 10); do curl -s http://localhost:8080; done
+```
+
+#### Configuration du Service en NodePort
+
+Modification du fichier ex2/visites-service.yaml
+en remplacant ClusterIP par NodePort.
+
+```bash
+kubectl apply -f ex2/visites-service.yaml
+kubectl get svc visites
+kubectl get nodes -o wide
+```
+
+Recuperation de l'adresse IP du noeud et du NodePort.
+
+```bash
+NODE_IP=$(kubectl get node tp-control-plane -o jsonpath='{.status.addresses[?(@.type=="InternalIP")].address}')
+NODE_PORT=$(kubectl get svc visites -o jsonpath='{.spec.ports[0].nodePort}')
+echo $NODE_IP
+echo $NODE_PORT
+curl --connect-timeout 5 "http://$NODE_IP:$NODE_PORT"
+```
+
+#### Retour au Service ClusterIP
+
+Modification du fichier visites-service.yaml
+pour revenir au type ClusterIP.
+
+```bash
+kubectl apply -f ex2/visites-service.yaml
+kubectl get svc visites
+kubectl get pods
+kubectl get endpoints visites
+```

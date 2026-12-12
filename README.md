@@ -13,3 +13,13 @@
 logiquement les ressources d'un cluster Kubernetes.
 La commande kubectl delete namespace tp-k8s permet
 de supprimer les ressources de ce namespace.
+### Partie C - Un Pod pour l'application visites
+
+#### Etape 8 - Construction et chargement de l'image
+
+Construction de l'image Docker et chargement dans le cluster kind.
+
+```bash
+docker build -t visites:v1 app-visites
+docker images visites
+kind load docker-image visites:v1 --name tp

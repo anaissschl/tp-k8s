@@ -217,3 +217,48 @@ kubectl get endpointslices
 ```bash
 kubectl exec deployment/redis -- redis-cli ping
 ```
+
+### Partie B - L'application visites derriere un Service
+
+#### Configuration du Deployment visites
+
+Copie du Deployment de l'exercice 1, passage a trois
+replicas et ajout de la variable REDIS_HOST=redis.
+
+```bash
+cp ex1/deployment-visites.yaml ex2/visites-deployment.yaml
+kubectl apply -f ex2/visites-deployment.yaml
+kubectl rollout status deployment/visites --timeout=120s
+kubectl get pods
+kubectl exec deployment/visites -- printenv REDIS_HOST
+```
+
+#### Creation du Service visites
+
+Completion du fichier visites-service.yaml avec un
+Service ClusterIP redirigeant le port 80 vers le port 5000.
+
+```bash
+kubectl apply -f ex2/visites-service.yaml
+kubectl get pods
+kubectl get svc,endpoints visites
+kubectl get endpointslices -l kubernetes.io/service-name=visites
+```
+
+#### Test de la resolution DNS
+
+```bash
+kubectl run tmp --rm -it --restart=Never --image=busybox:1.36 -- nslookup redis
+kubectl run tmp --rm -it --restart=Never --image=busybox:1.36 -- nslookup visites
+```
+
+#### Test de la repartition de charge
+
+Envoi de douze requetes HTTP depuis un Pod temporaire.
+
+```bash
+kubectl run client --rm -it --restart=Never --image=curlimages/curl -- \
+  sh -c 'for i in $(seq 1 12); do curl -s http://visites; done'
+
+kubectl logs -l app=visites --prefix=true --tail=10
+```

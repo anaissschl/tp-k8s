@@ -1,10 +1,11 @@
-# TODO : écrire un Service nommé « visites »
-#   - type ClusterIP
-#   - sélectionne les Pods portant le label app: visites
-#   - expose le port 80 et le redirige vers le port 5000 des Pods (targetPort)
 apiVersion: v1
 kind: Service
 metadata:
   name: visites
 spec:
-  # TODO
+  type: ClusterIP
+  selector:
+    app: visites
+  ports:
+    - port: 80
+      targetPort: 5000

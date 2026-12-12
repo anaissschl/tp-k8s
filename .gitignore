@@ -1,1 +1,6 @@
 *:Zone.Identifier
+
+# Fichiers contenant des secrets
+secret-db.yaml
+.env
+.env.local

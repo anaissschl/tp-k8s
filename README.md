@@ -720,3 +720,26 @@ curl -i http://localhost:8080/tasks
 ```
 
 Ces manipulations restent a valider sur le cluster.
+
+### Partie E - Securite des Secrets
+
+Mise a jour du fichier .gitignore afin d'exclure
+les fichiers susceptibles de contenir des identifiants
+et des donnees sensibles.
+
+#### Consultation des Secrets
+
+```bash
+kubectl get secrets
+kubectl describe secret db-credentials
+```
+
+#### Nettoyage final du TP
+
+Commandes a executer apres validation de l'ensemble
+des exercices :
+
+```bash
+kubectl delete namespace tp-k8s
+kind delete cluster --name tp
+```

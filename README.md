@@ -23,3 +23,15 @@ Construction de l'image Docker et chargement dans le cluster kind.
 docker build -t visites:v1 app-visites
 docker images visites
 kind load docker-image visites:v1 --name tp
+
+#### Etape 9 - Creation et test du Pod visites
+
+Completion du manifeste pod-visites.yaml,
+creation du Pod et test de l'application.
+
+```bash
+kubectl apply -f ex1/pod-visites.yaml
+kubectl get pods -o wide
+kubectl port-forward pod/visites-pod 8080:5000
+curl http://localhost:8080/
+```

@@ -478,3 +478,61 @@ kubectl delete pod watcher --ignore-not-found
 kubectl delete -f ex2/
 kubectl get pods,deployments,svc,rs
 ```
+
+## Exercice 3 - ConfigMaps et Secrets
+
+### Partie A - Decouverte avec un Pod de demonstration
+
+#### Creation du ConfigMap et du Secret
+
+Creation des ressources demo-config et demo-secret
+avec des valeurs de demonstration.
+
+```bash
+kubectl create configmap demo-config --from-literal=COULEUR=bleu --from-literal=MESSAGE="Bonjour"
+kubectl create secret generic demo-secret --from-literal=TOKEN=abc123
+kubectl get configmap,secret
+kubectl get configmap demo-config -o yaml
+kubectl get secret demo-secret -o yaml
+kubectl describe secret demo-secret
+```
+
+#### Decodage du Secret
+
+```bash
+kubectl get secret demo-secret -o jsonpath='{.data.TOKEN}' | base64 -d
+echo
+```
+
+#### Creation du Pod de demonstration
+
+Completion du fichier ex3/demo-pod.yaml avec envFrom,
+volumeMounts et volumes.
+
+```bash
+kubectl apply -f ex3/demo-pod.yaml --dry-run=server
+kubectl apply -f ex3/demo-pod.yaml
+kubectl get pods
+kubectl wait --for=condition=Ready pod/demo --timeout=120s
+```
+
+#### Verification des variables d'environnement
+
+```bash
+kubectl exec demo -- env | grep -E 'COULEUR|MESSAGE'
+```
+
+#### Verification du montage du Secret
+
+```bash
+kubectl exec demo -- ls /etc/secret
+kubectl exec demo -- cat /etc/secret/TOKEN
+```
+
+#### Suppression du Pod de demonstration
+
+```bash
+kubectl delete pod demo
+kubectl get pods
+kubectl get configmap,secret
+```
